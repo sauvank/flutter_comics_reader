@@ -145,6 +145,18 @@ flutter run
 
 ---
 
+## Synchroniser la bibliothèque vers TeraBox
+
+Depuis un terminal WSL ouvert à la racine du projet ComicStream, vérifiez que la bibliothèque du NAS est montée dans `/mnt/books` et que vos collections y sont visibles avec `ls /mnt/books`. Lancez ensuite la synchronisation vers la destination chiffrée `terabox_crypt:` de rclone.
+
+```bash
+bash scripts/sync_comics_rclone_crypt.sh /mnt/books
+```
+
+**Utilisez toujours la bibliothèque complète comme source.** Le script crée un miroir sur TeraBox. Si vous indiquez le dossier d’une seule série, rclone peut supprimer de TeraBox toutes les autres séries.
+
+La progression s’affiche dans le terminal. Gardez-le ouvert jusqu’au message « Copie carbone terminée avec succès ! ».
+
 ## 📱 Plateformes Prises en Charge
 - **Android** (Smartphones & Tablettes)
 - **iOS** (iPhone & iPad)
