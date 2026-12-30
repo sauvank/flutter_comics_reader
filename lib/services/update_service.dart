@@ -7,6 +7,7 @@ import '../constants/app_version.dart';
 import '../models/update_info.dart';
 import '../widgets/update_dialog.dart';
 import '../l10n/l10n.dart';
+import 'play_update_service.dart';
 
 class UpdateService {
   static final UpdateService _instance = UpdateService._internal();
@@ -52,9 +53,13 @@ class UpdateService {
     }
   }
 
-  /// Checks GitHub Releases for the latest version
+  /// Asks Google Play when it installed the app, GitHub Releases otherwise
   Future<UpdateInfo?> checkUpdate() async {
     try {
+      if (await PlayUpdateService.isInstalledFromPlay()) {
+        return await _checkPlayStore();
+      }
+
       final response = await _dio.get(AppVersion.githubLatestApiUrl);
       if (response.statusCode != 200 || response.data == null) {
         return null;
@@ -113,6 +118,21 @@ class UpdateService {
       debugPrint('UpdateService checkUpdate error: $e');
       return null;
     }
+  }
+
+  Future<UpdateInfo> _checkPlayStore() async {
+    final status = await PlayUpdateService.check();
+    return UpdateInfo(
+      currentVersion: AppVersion.fullVersion,
+      // Play only gives the build number of the update.
+      latestVersion: status.versionCode != null
+          ? 'Google Play (${status.versionCode})'
+          : 'Google Play',
+      hasUpdate: status.available,
+      releaseUrl: AppVersion.playStoreWebUrl,
+      releaseNotes: l10n.newUpdateAvailable,
+      fromPlayStore: true,
+    );
   }
 
   /// Opens the update link in browser or triggers direct download

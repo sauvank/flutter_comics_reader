@@ -7,6 +7,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.Settings
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.install.model.UpdateAvailability
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.plugin.common.MethodChannel
@@ -25,6 +27,14 @@ class MainActivity : FlutterActivity() {
                     result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "comicstream/play_update")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "isInstalledFromPlay" -> result.success(installerPackage() == "com.android.vending")
+                    "checkUpdate" -> checkPlayUpdate(result)
+                    else -> result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "comicstream/device_files")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -35,6 +45,33 @@ class MainActivity : FlutterActivity() {
                     )
                     else -> result.notImplemented()
                 }
+            }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun installerPackage(): String? = try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            packageManager.getInstallSourceInfo(packageName).installingPackageName
+        } else {
+            packageManager.getInstallerPackageName(packageName)
+        }
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun checkPlayUpdate(result: MethodChannel.Result) {
+        AppUpdateManagerFactory.create(applicationContext).appUpdateInfo
+            .addOnSuccessListener { info ->
+                val available = info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
+                result.success(
+                    mapOf(
+                        "available" to available,
+                        "versionCode" to if (available) info.availableVersionCode() else null,
+                    )
+                )
+            }
+            .addOnFailureListener { error ->
+                result.error("play_unavailable", error.message, null)
             }
     }
 

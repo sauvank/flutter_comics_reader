@@ -7,6 +7,10 @@ class UpdateInfo {
   final String releaseNotes;
   final DateTime? publishedAt;
 
+  /// The app came from Google Play: only Play can update it (an APK from
+  /// GitHub is signed with another key and would be refused).
+  final bool fromPlayStore;
+
   UpdateInfo({
     required this.currentVersion,
     required this.latestVersion,
@@ -15,5 +19,6 @@ class UpdateInfo {
     this.directDownloadUrl,
     required this.releaseNotes,
     this.publishedAt,
+    this.fromPlayStore = false,
   });
 }

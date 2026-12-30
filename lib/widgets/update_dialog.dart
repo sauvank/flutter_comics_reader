@@ -130,7 +130,7 @@ class UpdateDialog extends StatelessWidget {
                         Navigator.of(context).pop();
                       },
                     ),
-                  if (Platform.isAndroid)
+                  if (Platform.isAndroid && !info.fromPlayStore)
                     OutlinedButton.icon(
                       icon: const Icon(Icons.download_rounded, size: 18),
                       label: Text(l10n.downloadApk),
